@@ -1,0 +1,90 @@
+# Automated Network Auditor - Containerlab Topology
+# 2-Spine, 2-Leaf Data Center Fabric using Arista cEOS
+#
+# Topology Diagram:
+#
+#           ┌─────────┐     ┌─────────┐
+#           │ spine1  │     │ spine2  │
+#           │ AS65100 │     │ AS65100 │
+#           └────┬────┘     └────┬────┘
+#                │               │
+#        ┌───────┼───────────────┼───────┐
+#        │       │               │       │
+#   ┌────┴────┐  │          ┌────┴────┐  │
+#   │  leaf1  │──┘          │  leaf2  │──┘
+#   │ AS65001 │             │ AS65002 │
+#   └─────────┘             └─────────┘
+#
+# Deploy: sudo containerlab deploy -t topology.clab.yml
+# Destroy: sudo containerlab destroy -t topology.clab.yml
+
+name: ana-fabric
+
+mgmt:
+  network: ana-mgmt
+  ipv4-subnet: 172.20.20.0/24
+
+topology:
+  kinds:
+    ceos:
+      image: ceos:latest
+      # Use 'ceos:4.28.0F' or your specific version if needed
+
+  nodes:
+    # ═══════════════════════════════════════════════════════════════
+    # SPINE LAYER - AS 65100
+    # ═══════════════════════════════════════════════════════════════
+    spine1:
+      kind: ceos
+      mgmt-ipv4: 172.20.20.11
+      startup-config: configs/spine1.cfg
+      env:
+        CLAB_MGMT_VRF: management
+      labels:
+        role: spine
+        asn: "65100"
+
+    spine2:
+      kind: ceos
+      mgmt-ipv4: 172.20.20.12
+      startup-config: configs/spine2.cfg
+      env:
+        CLAB_MGMT_VRF: management
+      labels:
+        role: spine
+        asn: "65100"
+
+    # ═══════════════════════════════════════════════════════════════
+    # LEAF LAYER - Unique ASNs per leaf for eBGP
+    # ═══════════════════════════════════════════════════════════════
+    leaf1:
+      kind: ceos
+      mgmt-ipv4: 172.20.20.21
+      startup-config: configs/leaf1.cfg
+      env:
+        CLAB_MGMT_VRF: management
+      labels:
+        role: leaf
+        asn: "65001"
+
+    leaf2:
+      kind: ceos
+      mgmt-ipv4: 172.20.20.22
+      startup-config: configs/leaf2.cfg
+      env:
+        CLAB_MGMT_VRF: management
+      labels:
+        role: leaf
+        asn: "65002"
+
+  # ═══════════════════════════════════════════════════════════════
+  # LINKS - Full mesh between spine and leaf layers
+  # ═══════════════════════════════════════════════════════════════
+  links:
+    # Spine1 to Leaf connections
+    - endpoints: ["spine1:eth1", "leaf1:eth1"]
+    - endpoints: ["spine1:eth2", "leaf2:eth1"]
+
+    # Spine2 to Leaf connections
+    - endpoints: ["spine2:eth1", "leaf1:eth2"]
+    - endpoints: ["spine2:eth2", "leaf2:eth2"]

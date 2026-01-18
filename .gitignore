@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+.venv/
+ENV/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Output directory (contains generated reports and screenshots)
+output/reports/*.md
+output/screenshots/*.html
+output/coverage/
+output/logs/
+
+# Keep important screenshots for README
+!output/screenshots/output_result.png
+
+# Keep the directory structure
+!output/.gitkeep
+!output/reports/.gitkeep
+!output/screenshots/.gitkeep
+
+# Containerlab
+clab-*/
+*.clab.yml.bak
+
+# Distribution
+dist/
+build/
+*.egg-info/
+
+# Misc
+.DS_Store
+*.log

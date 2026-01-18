@@ -1,0 +1,195 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# Automated Network Auditor - Intent File (Source of Truth)
+# ═══════════════════════════════════════════════════════════════════════════════
+#
+# This file defines the DESIRED STATE of the network infrastructure.
+# The auditor compares this intent against the LIVE STATE of devices.
+#
+# Philosophy: "The network should match the intent, not the other way around."
+# ═══════════════════════════════════════════════════════════════════════════════
+
+---
+network_name: "ANA Data Center Fabric"
+description: "2-Spine, 2-Leaf eBGP EVPN Fabric for Meta NPE Demo"
+version: "1.0.0"
+last_updated: "2026-01-16"
+
+# Global allowed VLANs across the fabric
+global_vlans:
+  - id: 10
+    name: "MGMT"
+    description: "Management Network"
+  - id: 20
+    name: "PROD"
+    description: "Production Workloads"
+  - id: 30
+    name: "DEV"
+    description: "Development Environment"
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# SWITCH CONFIGURATIONS
+# ═══════════════════════════════════════════════════════════════════════════════
+
+switches:
+  # ───────────────────────────────────────────────────────────────────────────
+  # SPINE1 - Primary Spine Switch
+  # ───────────────────────────────────────────────────────────────────────────
+  spine1:
+    hostname: "spine1"
+    role: "spine"
+    management_ip: "172.20.20.11"
+    platform: "arista_eos"
+    
+    bgp:
+      local_asn: 65100
+      router_id: "10.255.0.1"
+      neighbors:
+        - neighbor_ip: "10.0.1.1"
+          remote_asn: 65001
+          description: "leaf1-eth1"
+        - neighbor_ip: "10.0.2.1"
+          remote_asn: 65002
+          description: "leaf2-eth1"
+    
+    interfaces:
+      - name: "Ethernet1"
+        description: "TO_LEAF1_ETH1"
+        ip_address: "10.0.1.0/31"
+        enabled: true
+      - name: "Ethernet2"
+        description: "TO_LEAF2_ETH1"
+        ip_address: "10.0.2.0/31"
+        enabled: true
+      - name: "Loopback0"
+        description: "Router-ID"
+        ip_address: "10.255.0.1/32"
+        enabled: true
+
+    vlans: []  # Spines typically don't have VLANs in L3 fabric
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # SPINE2 - Secondary Spine Switch
+  # ───────────────────────────────────────────────────────────────────────────
+  spine2:
+    hostname: "spine2"
+    role: "spine"
+    management_ip: "172.20.20.12"
+    platform: "arista_eos"
+    
+    bgp:
+      local_asn: 65100
+      router_id: "10.255.0.2"
+      neighbors:
+        - neighbor_ip: "10.0.3.1"
+          remote_asn: 65001
+          description: "leaf1-eth2"
+        - neighbor_ip: "10.0.4.1"
+          remote_asn: 65002
+          description: "leaf2-eth2"
+    
+    interfaces:
+      - name: "Ethernet1"
+        description: "TO_LEAF1_ETH2"
+        ip_address: "10.0.3.0/31"
+        enabled: true
+      - name: "Ethernet2"
+        description: "TO_LEAF2_ETH2"
+        ip_address: "10.0.4.0/31"
+        enabled: true
+      - name: "Loopback0"
+        description: "Router-ID"
+        ip_address: "10.255.0.2/32"
+        enabled: true
+
+    vlans: []  # Spines typically don't have VLANs in L3 fabric
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # LEAF1 - First Leaf/ToR Switch
+  # ───────────────────────────────────────────────────────────────────────────
+  leaf1:
+    hostname: "leaf1"
+    role: "leaf"
+    management_ip: "172.20.20.21"
+    platform: "arista_eos"
+    
+    bgp:
+      local_asn: 65001
+      router_id: "10.255.1.1"
+      neighbors:
+        - neighbor_ip: "10.0.1.0"
+          remote_asn: 65100
+          description: "spine1-eth1"
+        - neighbor_ip: "10.0.3.0"
+          remote_asn: 65100
+          description: "spine2-eth1"
+    
+    interfaces:
+      - name: "Ethernet1"
+        description: "TO_SPINE1_ETH1"
+        ip_address: "10.0.1.1/31"
+        enabled: true
+      - name: "Ethernet2"
+        description: "TO_SPINE2_ETH1"
+        ip_address: "10.0.3.1/31"
+        enabled: true
+      - name: "Loopback0"
+        description: "Router-ID"
+        ip_address: "10.255.1.1/32"
+        enabled: true
+
+    vlans:
+      - 10
+      - 20
+      - 30
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # LEAF2 - Second Leaf/ToR Switch
+  # ───────────────────────────────────────────────────────────────────────────
+  leaf2:
+    hostname: "leaf2"
+    role: "leaf"
+    management_ip: "172.20.20.22"
+    platform: "arista_eos"
+    
+    bgp:
+      local_asn: 65002
+      router_id: "10.255.1.2"
+      neighbors:
+        - neighbor_ip: "10.0.2.0"
+          remote_asn: 65100
+          description: "spine1-eth2"
+        - neighbor_ip: "10.0.4.0"
+          remote_asn: 65100
+          description: "spine2-eth2"
+    
+    interfaces:
+      - name: "Ethernet1"
+        description: "TO_SPINE1_ETH2"
+        ip_address: "10.0.2.1/31"
+        enabled: true
+      - name: "Ethernet2"
+        description: "TO_SPINE2_ETH2"
+        ip_address: "10.0.4.1/31"
+        enabled: true
+      - name: "Loopback0"
+        description: "Router-ID"
+        ip_address: "10.255.1.2/32"
+        enabled: true
+
+    vlans:
+      - 10
+      - 20
+      - 30
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# AUDIT SETTINGS
+# ═══════════════════════════════════════════════════════════════════════════════
+
+audit_settings:
+  ssh_username: "admin"
+  ssh_password: "admin"
+  ssh_timeout: 30
+  ssh_port: 22
+  strict_bgp_check: true      # Fail if neighbor count doesn't match
+  strict_vlan_check: true     # Fail if VLANs are missing
+  report_output: "summary_report.md"
