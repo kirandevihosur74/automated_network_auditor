@@ -1,4 +1,4 @@
-# 🔍 Automated Network Auditor (ANA)
+# Automated Network Auditor (ANA)
 
 > **Intent-Based Network Compliance Checking for Leaf-Spine Data Center Fabrics**
 
@@ -8,21 +8,21 @@
 
 ---
 
-## 📋 Overview
+## Overview
 
 ANA (Automated Network Auditor) is a production-grade network compliance tool designed for **Network Production Engineering (NPE)** environments. It implements the **Intent-Based Networking (IBN)** philosophy, where the network's desired state is defined declaratively and continuously validated against the actual operational state.
 
 ### Key Features
 
-- 🏗️ **Leaf-Spine Topology**: Pre-configured for modern data center architectures
-- 📝 **Intent as Code**: YAML-based Source of Truth with Pydantic validation
-- 🔄 **Live State Comparison**: SSH-based polling using Scrapli with JSON output parsing
-- 📊 **Beautiful Reports**: Rich CLI tables and detailed Markdown reports
-- 🐳 **Lab Ready**: Containerlab topology for safe testing and development
+- **Leaf-Spine Topology**: Pre-configured for modern data center architectures
+- **Intent as Code**: YAML-based Source of Truth with Pydantic validation
+- **Live State Comparison**: SSH-based polling using Scrapli with JSON output parsing
+- **Beautiful Reports**: Rich CLI tables and detailed Markdown reports
+- **Lab Ready**: Containerlab topology for safe testing and development
 
 ---
 
-## 🎯 Intent-Based Networking Philosophy
+## Intent-Based Networking Philosophy
 
 > *"The network should match the intent, not the other way around."*
 
@@ -50,7 +50,7 @@ Traditional network management is **imperative**: engineers configure devices di
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ### Topology
 
@@ -82,7 +82,7 @@ Traditional network management is **imperative**: engineers configure devices di
 
 ---
 
-## 🚀 Quick Start
+## Quick Start
 
 ### Prerequisites
 
@@ -143,15 +143,15 @@ python auditor.py --verbose
 # Use custom intent file
 python auditor.py --intent custom_intent.yml
 
-# 🎯 DEMO MODE: Run without real network devices (perfect for interviews!)
+# DEMO MODE: Run without real network devices (perfect for interviews!)
 python auditor.py --mock --verbose
 ```
 
-> **💡 Tip for Mac Users:** Containerlab doesn't support macOS natively. Use `--mock` mode to demonstrate the tool without real switches!
+> **Tip for Mac Users:** Containerlab doesn't support macOS natively. Use `--mock` mode to demonstrate the tool without real switches!
 
 ---
 
-## 📁 File Structure
+## File Structure
 
 ```
 automated_network_auditor/
@@ -171,7 +171,7 @@ automated_network_auditor/
 
 ---
 
-## 📝 Intent File Structure
+## Intent File Structure
 
 The `intent.yml` file defines the **desired state** of your network:
 
@@ -222,7 +222,7 @@ audit_settings:
 
 ---
 
-## 📊 Sample Output
+## Sample Output
 
 ### Console Output (Rich)
 
@@ -231,7 +231,7 @@ audit_settings:
 *Screenshot showing the Network Auditor running multiple demo scenarios with Pass, Fail, and Unreachable states.*
 
 <details>
-<summary>📋 Click to see text output</summary>
+<summary>Click to see text output</summary>
 
 ```
 ╭──────────────────────────────────────────────────────╮
@@ -277,14 +277,14 @@ Loading intent file: intent.yml
 
 | Switch | Status | BGP | VLANs | Deviations |
 |--------|--------|-----|-------|------------|
-| spine1 | ✅ PASS | ✅ | ✅ | None |
-| spine2 | ✅ PASS | ✅ | ✅ | None |
-| leaf1 | ✅ PASS | ✅ | ✅ | None |
-| leaf2 | ❌ DOWN | N/A | N/A | SSH connection failed |
+| spine1 | PASS | OK | OK | None |
+| spine2 | PASS | OK | OK | None |
+| leaf1 | PASS | OK | OK | None |
+| leaf2 | DOWN | N/A | N/A | SSH connection failed |
 
 ---
 
-## 🔧 Audit Logic
+## Audit Logic
 
 ### BGP Audit
 1. Retrieves live BGP summary via `show ip bgp summary | json`
@@ -305,7 +305,7 @@ Loading intent file: intent.yml
 
 ---
 
-## 🛠️ Development
+## Development
 
 ### Running Tests
 
@@ -326,17 +326,8 @@ pytest tests/ -v --cov=.
 
 ---
 
-## 🔒 Security Notes
+## Security Notes
 
 - SSH credentials are stored in `intent.yml` - use environment variables in production
 - Consider using SSH keys instead of passwords
 - The auditor uses `auth_strict_key=False` for lab environments - enable in production
-
----
-
-## 📚 References
-
-- [Containerlab Documentation](https://containerlab.dev/)
-- [Scrapli Documentation](https://carlmontanari.github.io/scrapli/)
-- [Arista EOS Documentation](https://www.arista.com/en/support/product-documentation)
-- [Pydantic Documentation](https://docs.pydantic.dev/)
